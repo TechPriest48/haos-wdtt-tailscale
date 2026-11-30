@@ -10,8 +10,12 @@ RUN git init /tmp/upstream \
   && git fetch --depth=1 origin "${WDTT_REF}" \
   && git checkout --detach FETCH_HEAD
 COPY patch_upstream.py /tmp/patch_upstream.py
-RUN python3 /tmp/patch_upstream.py /tmp/upstream/wdtt-client/src/internal/wg/openwrt.go
+RUN python3 /tmp/patch_upstream.py \
+    /tmp/upstream/wdtt-client/src/internal/wg/openwrt.go \
+    /tmp/upstream/wdtt-client/src/core/group.go \
+    /tmp/upstream/wdtt-client/src/core/group_test.go
 WORKDIR /tmp/upstream/wdtt-client/src
+RUN CGO_ENABLED=0 go test ./...
 RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/wdttd ./cmd/wdttd
 
 FROM ${BUILD_FROM}

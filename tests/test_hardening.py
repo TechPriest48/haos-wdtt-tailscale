@@ -8,7 +8,7 @@ import sys
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE/'wdtt_tailscale'))
 import controller as c
-from patch_upstream import patch as upstream_patch
+from patch_upstream import patch as upstream_patch, patch_turn_auth
 
 class HardeningTests(unittest.TestCase):
     def test_boolean_string_cannot_enable_route(self):
@@ -85,5 +85,51 @@ class HardeningTests(unittest.TestCase):
         for args in calls:
             if 'route' in args and ('add' in args or 'del' in args):
                 self.assertIn('table',args)
+
+
+    def test_upstream_turn_auth_patch_matches_expected_block(self):
+        indent = "\t" * 5
+        group_text = (
+            'package core\nimport "strings"\n\nfunc WorkerGroup() {\n'
+            f'{indent}turnAllocAttrMissing := strings.Contains(errStrLower, "turn allocate") &&\n'
+            f'{indent}\tstrings.Contains(errStrLower, "attribute not found")\n'
+            f'{indent}turnCredRefreshNeeded := turnAllocAttrMissing ||\n'
+            f'{indent}\tstrings.Contains(errStrLower, "invalid credential")\n'
+            '}\n'
+        )
+        test_text = 'package core\n\nimport "testing"\n'
+
+        with tempfile.TemporaryDirectory() as folder:
+            group = Path(folder) / "group.go"
+            tests = Path(folder) / "group_test.go"
+            group.write_text(group_text)
+            tests.write_text(test_text)
+
+            patch_turn_auth(group, tests)
+
+            patched_group = group.read_text()
+            patched_tests = tests.read_text()
+            self.assertIn("func isTURNAllocateUnauthorized(", patched_group)
+            self.assertIn(
+                "turnAllocUnauthorized := isTURNAllocateUnauthorized(errStr)",
+                patched_group,
+            )
+            self.assertIn("turnAllocUnauthorized ||", patched_group)
+            self.assertIn("func TestIsTURNAllocateUnauthorized(", patched_tests)
+
+    def test_upstream_turn_auth_patch_fails_closed_if_unknown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            group = Path(folder) / "group.go"
+            tests = Path(folder) / "group_test.go"
+            group.write_text("package core\n")
+            tests.write_text('package core\n\nimport "testing"\n')
+            original_group = group.read_text()
+            original_tests = tests.read_text()
+
+            with self.assertRaises(SystemExit):
+                patch_turn_auth(group, tests)
+
+            self.assertEqual(group.read_text(), original_group)
+            self.assertEqual(tests.read_text(), original_tests)
 
 if __name__=='__main__': unittest.main()
