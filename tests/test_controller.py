@@ -39,6 +39,15 @@ class ValidationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.Opts.load(p)
 
+    def test_vk_cookie_requires_remixsid_and_rejects_header_injection(self):
+        base = {'connection_mode': 'off'}
+        with self.assertRaisesRegex(ValueError, 'remixsid'):
+            c.Opts.from_raw({**base, 'vk_cookie': 'p=only'})
+        with self.assertRaisesRegex(ValueError, 'invalid header'):
+            c.Opts.from_raw({**base, 'vk_cookie': 'remixsid=abc\r\nInjected: yes'})
+        opts = c.Opts.from_raw({**base, 'vk_cookie': 'remixsid=abc; p=def'})
+        self.assertEqual(opts.vk_cookie, 'remixsid=abc; p=def')
+
     def test_generates_external_only_and_private_file(self):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / 'options.json'

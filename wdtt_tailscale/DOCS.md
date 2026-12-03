@@ -1,6 +1,6 @@
 # WDTT Tailscale Gateway for HAOS
 
-**Status:** experimental pre-production build 0.4.1; no end-to-end HAOS/VPS test.
+**Status:** experimental pre-production build 0.4.2; VK cookie-auth has not yet passed end-to-end HAOS/VPS testing.
 
 1. Make a Home Assistant backup and verify **local LAN** access before touching routing.
 2. Add repository `https://github.com/TechPriest48/haos-wdtt-tailscale`
@@ -37,3 +37,18 @@
   reproducibility and HAOS Docker compatibility still require live validation.
 
 **Do not deploy as the sole path to your smart home.**
+
+
+## VK authenticated session (0.4.2 experimental)
+
+Since 2026-12-02, reports reproduce VK API error 9005 ("Call requires auth: anonymous calls are disabled") from the anonymous TURN credential flow, even when the call's anonymous-join option is enabled. The add-on can therefore use an authenticated VK web session instead.
+
+- Log in to vk.ru in a desktop browser.
+- In the browser's site storage/cookie viewer, copy the remixsid cookie from the .vk.ru domain and the p cookie from login.vk.ru.
+- In the add-on's Ingress panel, open Деплой → Сессия аккаунта VK and enter them as remixsid=VALUE; p=VALUE. Do not send these values in chat, screenshots, logs or public issues.
+- Save the setting. When vk_cookie is configured, it takes precedence over the anonymous VKCalls/Legacy selection.
+- If the web session expires or VK rejects it, the log reports VK_COOKIE_REJECTED; sign in again and replace the cookie in the private panel.
+
+The cookie is a bearer credential for the VK account. Use a separate account, not the primary personal account: the account is visible as a call participant and VK may restrict it. Protect HA backups and host access because add-on configuration contains secrets. The cookie is never written to UCI or returned by the panel's settings API; the controller passes it to the WDTT process as FREETURN_VK_COOKIE. The Go client sends it only to HTTPS login.vk.ru / api.vk.ru hosts; OK CDN requests receive only the short-lived call token.
+
+This integration is experimental. It does not change route_tailscale, the Tailscale add-on, the VPS or the current WDTT server configuration. Do not enable it as the only remote-access path until the add-on image builds and the live TURN/WireGuard/Tailscale path has been tested.

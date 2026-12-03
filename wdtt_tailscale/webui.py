@@ -16,11 +16,12 @@ from urllib.parse import urlsplit
 SETTINGS_PATH = Path(os.getenv('UI_SETTINGS_PATH', '/data/ui-overrides.json'))
 WEB_PATH = Path(__file__).with_name('web')
 CONFIG_KEYS = {
-    'connection_mode', 'peer', 'password', 'vk_hashes', 'device_id',
+    'connection_mode', 'peer', 'password', 'vk_hashes', 'vk_cookie', 'device_id',
     'workers', 'mtu', 'turn_transport', 'obfs_mode', 'vk_auth_mode', 'go_dns', 'probe_hosts', 'check_interval',
     'failure_threshold', 'recovery_seconds', 'route_tailscale', 'route_ipv6_block',
 }
-PRIVATE_KEYS = {'password', 'vk_hashes'}
+PRIVATE_KEYS = {'password', 'vk_hashes', 'vk_cookie'}
+ACTION_KEYS = {'clear_vk_cookie'}
 
 # Deliberately fixed, read-only diagnostics: no shell or untrusted argv.
 DIAGNOSTICS = {
@@ -55,13 +56,19 @@ class PanelState:
         return safe
 
     def save(self, patch, validator):
-        if not isinstance(patch, dict) or not patch or set(patch) - CONFIG_KEYS:
+        if not isinstance(patch, dict) or not patch or set(patch) - CONFIG_KEYS - ACTION_KEYS:
             raise ValueError('Неподдерживаемые поля настроек')
+        patch = dict(patch)
+        clear_cookie = patch.pop('clear_vk_cookie', False)
+        if type(clear_cookie) is not bool:
+            raise ValueError('clear_vk_cookie должен быть true/false')
         with self.lock:
             existing = {}
             if SETTINGS_PATH.exists():
                 existing = json.loads(SETTINGS_PATH.read_text('utf-8'))
             changed = dict(existing)
+            if clear_cookie:
+                changed['vk_cookie'] = ''
             for k, v in patch.items():
                 if k in PRIVATE_KEYS and v == '':
                     continue  # Blank secret input does not erase the configured secret

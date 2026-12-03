@@ -69,6 +69,38 @@ class HardeningTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 upstream_patch(f)
 
+    def test_upstream_patch_injects_cookie_auth_fail_closed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'upstream' / 'wdtt-client' / 'src'
+            wg_dir = root / 'internal' / 'wg'
+            core_dir = root / 'core'
+            wg_dir.mkdir(parents=True)
+            core_dir.mkdir(parents=True)
+            openwrt = wg_dir / 'openwrt.go'
+            fixture = ("\tvar routes []string\n\tgw, uplinkDev := gatewayForUplink(uplinkIface)\n"
+                       "\tfor _, ip := range turnIPs {\n\t\t_ = ip\n\t}\n"
+                       "\t// full — routing\n\tif mode == ModeFull {\n\t}\n"
+                       "\tvar routes []string\n\tgw, uplinkDev := gatewayForUplink(uplinkIface)\n"
+                       "\tfor _, ip := range turnIPs {\n\t\t_ = ip\n\t}\n"
+                       "\tif mode == ModeFull {\n\t}\n")
+            openwrt.write_text(fixture)
+            creds = core_dir / 'creds.go'
+            creds.write_text(
+                'package core\n'
+                'func fetchVkCreds(ctx context.Context, link string, streamID int, captchaResultChan chan string, getCaptchaMode func() string, getVKAuthMode func() string, emitCaptchaRequest func(mode, redirectURI, sessionToken string)) (string, string, []string, error) {\n'
+                '\tif time.Now().Unix() < globalCaptchaLockout.Load() {'
+            )
+            cookie = Path(folder) / 'creds_vkcookie.go'
+            cookie.write_text('package core\nfunc getVKCredsViaVKCookiePath() {}\n')
+            tests = Path(folder) / 'creds_vkcookie_test.go'
+            tests.write_text('package core\n')
+            upstream_patch(openwrt, cookie, tests)
+            patched = creds.read_text()
+            self.assertIn('FREETURN_VK_COOKIE', patched)
+            self.assertIn('getVKCredsViaVKCookiePath', patched)
+            self.assertTrue((core_dir / 'creds_vkcookie.go').exists())
+            self.assertTrue((core_dir / 'creds_vkcookie_test.go').exists())
+
     def test_lan_bypass_and_default_marked_in_separate_table(self):
         calls=[]
         def fake_cmd(*args, **kwargs):

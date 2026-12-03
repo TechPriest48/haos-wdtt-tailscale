@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 — VK authenticated call sessions (experimental)
+
+- Add an optional private VK web-session cookie for authenticated TURN credential retrieval.
+- Prefer cookie-auth before the VKCalls/legacy anonymous flows; do not fall back to anonymous auth when a cookie is configured.
+- Send the VK session cookie only to allow-listed VK HTTPS hosts; OK CDN receives only the short-lived call token.
+- Keep the cookie out of UCI, public settings responses, logs and Git; store UI overrides with mode 0600.
+- Add Go tests for cookie validation and host allow-lists; run upstream Go tests and vet during the add-on image build.
+
+**Not yet verified:** GitHub CI/Docker image build and live VK/HAOS/VPS operation. Use a separate VK account; its identity is visible in the call and VK may restrict it.
+
 ## 0.4.1 — security hotfix
 
 - The web UI override file is now created with permissions 0600 **before** writing
