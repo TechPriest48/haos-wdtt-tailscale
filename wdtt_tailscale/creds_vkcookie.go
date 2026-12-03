@@ -238,8 +238,13 @@ func getVKCredsViaVKCookiePath(ctx context.Context, link string, streamID int, c
 }
 
 func validateVKCookie(cookie string) error {
-	if strings.ContainsAny(cookie, "\r\n\x00") || len(cookie) > 8192 {
-		return errors.New("invalid VK session cookie: header control characters or excessive length")
+	if len(cookie) > 8192 {
+		return errors.New("invalid VK session cookie: excessive length")
+	}
+	for _, r := range cookie {
+		if r < 0x20 || r == 0x7f {
+			return errors.New("invalid VK session cookie: header control characters are not allowed")
+		}
 	}
 	found := false
 	for _, part := range strings.Split(cookie, ";") {
@@ -266,8 +271,7 @@ func validateVKCookie(cookie string) error {
 
 func isVKCookieHost(host string) bool {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
-	return host == "vk.ru" || strings.HasSuffix(host, ".vk.ru") ||
-		host == "vk.com" || strings.HasSuffix(host, ".vk.com")
+	return host == "login.vk.ru" || host == "api.vk.ru"
 }
 
 func isOKCookieHost(host string) bool {

@@ -15,6 +15,7 @@ func TestValidateVKCookie(t *testing.T) {
 		{name: "remixsid only", cookie: "remixsid=abc123"},
 		{name: "missing remixsid", cookie: "p=def456", wantErr: true},
 		{name: "header injection", cookie: "remixsid=abc\r\nX-Evil: yes", wantErr: true},
+		{name: "tab control character", cookie: "remixsid=abc; p=def\tbad", wantErr: true},
 		{name: "empty", cookie: "", wantErr: true},
 	}
 	for _, tt := range tests {
@@ -28,12 +29,12 @@ func TestValidateVKCookie(t *testing.T) {
 }
 
 func TestVKCookieHostAllowLists(t *testing.T) {
-	for _, host := range []string{"login.vk.ru", "api.vk.ru", "vk.ru", "www.vk.com"} {
+	for _, host := range []string{"login.vk.ru", "api.vk.ru"} {
 		if !isVKCookieHost(host) {
 			t.Errorf("expected VK host %q to be allowed", host)
 		}
 	}
-	for _, host := range []string{"evilvk.ru", "vk.ru.attacker.example", "calls.okcdn.ru"} {
+	for _, host := range []string{"evilvk.ru", "vk.ru", "www.vk.com", "api.vk.ru.attacker.example", "calls.okcdn.ru"} {
 		if isVKCookieHost(host) {
 			t.Errorf("unexpected VK cookie host %q", host)
 		}
