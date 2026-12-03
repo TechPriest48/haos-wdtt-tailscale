@@ -285,6 +285,7 @@ func vkCookieOKEndpointFromBase(base string) string {
 	if err != nil || u.Scheme != "https" || !isOKCookieHost(u.Hostname()) {
 		return vkCookieOKBase + "/fb.do"
 	}
+	u.User = nil
 	path := strings.TrimRight(u.Path, "/")
 	if !strings.HasSuffix(path, "/fb.do") {
 		path += "/fb.do"

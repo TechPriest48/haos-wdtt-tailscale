@@ -76,6 +76,13 @@ class WebTests(unittest.TestCase):
         path = Path(self.tmp.name) / 'override.json'
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_vk_cookie_can_be_cleared_without_clearing_other_secrets(self):
+        status, data = self.request('POST', '/api/settings', {'clear_vk_cookie': True})
+        self.assertEqual(status, 200)
+        self.assertFalse(data['settings']['vk_cookie_configured'])
+        self.assertTrue(data['settings']['password_configured'])
+        self.assertTrue(data['settings']['vk_hashes_configured'])
+
     def test_settings_writes_video_and_cloudflare(self):
         status,_=self.request('POST','/api/settings',{'obfs_mode':'audio','go_dns':'doh-yandex'})
         self.assertEqual(status,200)

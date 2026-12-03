@@ -28,6 +28,8 @@ participants and VK may restrict it.
 
 - The panel does not return the cookie from its settings API. The input is
   cleared after saving; a blank input leaves the previously stored value intact.
+  Use **Удалить сохранённую сессию VK** to explicitly remove it without changing
+  the WDTT password, VK call hashes or routing settings.
 - Web UI override storage is created with mode 0600. The cookie is not written
   to the UCI config file or normal diagnostic messages.
 - The controller passes it to the child process in FREETURN_VK_COOKIE.

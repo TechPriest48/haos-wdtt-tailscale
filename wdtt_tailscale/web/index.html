@@ -59,6 +59,7 @@
         <form id="serverForm" class="stack">
           <label>Секрет / пароль WDTT <span id="pwHint" class="tiny-note"></span><div class="password-row"><input type="password" name="password" autocomplete="new-password" placeholder="Оставь пустым, чтобы сохранить прежний"><button id="showPassword" type="button" class="mini" aria-label="Показать пароль">◉</button></div></label>
           <label>Сессия аккаунта VK <span id="vkCookieHint" class="tiny-note"></span><input type="password" name="vk_cookie" autocomplete="off" spellcheck="false" placeholder="remixsid=…; p=…"><small class="help">Для получения TURN-реквизитов от имени аккаунта VK вместо анонимного входа. Cookie не отображается после сохранения. Используй отдельный аккаунт.</small></label>
+          <button id="clearVkCookie" type="button" class="large-action secondary">Удалить сохранённую сессию VK</button>
           <label>Постоянный Device ID<input name="device_id" autocomplete="off" spellcheck="false" placeholder="haos-wdtt-01"></label>
           <button class="large-action secondary" type="submit">⚿ <span>Сохранить секреты</span></button>
         </form>
