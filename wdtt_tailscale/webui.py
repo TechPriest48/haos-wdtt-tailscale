@@ -16,11 +16,11 @@ from urllib.parse import urlsplit
 SETTINGS_PATH = Path(os.getenv('UI_SETTINGS_PATH', '/data/ui-overrides.json'))
 WEB_PATH = Path(__file__).with_name('web')
 CONFIG_KEYS = {
-    'connection_mode', 'peer', 'password', 'vk_hashes', 'device_id',
+    'connection_mode', 'peer', 'password', 'vk_hashes', 'vk_cookie', 'device_id',
     'workers', 'mtu', 'turn_transport', 'obfs_mode', 'vk_auth_mode', 'go_dns', 'probe_hosts', 'check_interval',
     'failure_threshold', 'recovery_seconds', 'route_tailscale', 'route_ipv6_block',
 }
-PRIVATE_KEYS = {'password', 'vk_hashes'}
+PRIVATE_KEYS = {'password', 'vk_hashes', 'vk_cookie'}
 
 # Deliberately fixed, read-only diagnostics: no shell or untrusted argv.
 DIAGNOSTICS = {

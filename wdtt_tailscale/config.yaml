@@ -1,6 +1,6 @@
 name: "WDTT Tailscale Gateway (experimental)"
 slug: "wdtt_tailscale"
-version: "0.4.1"
+version: "0.4.2"
 description: "WDTT tunnel with opt-in policy routing for Tailscale transport on HAOS"
 url: "https://github.com/TechPriest48/haos-wdtt-tailscale"
 arch:
@@ -25,6 +25,7 @@ options:
   peer: ""
   password: ""
   vk_hashes: ""
+  vk_cookie: ""
   device_id: "haos-wdtt-01"
   workers: 9
   mtu: 1240
@@ -43,6 +44,7 @@ schema:
   peer: str
   password: password
   vk_hashes: str
+  vk_cookie: password
   device_id: str
   workers: int(9,108)
   mtu: int(1100,1420)

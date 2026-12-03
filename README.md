@@ -1,6 +1,8 @@
-# WDTT Tailscale Gateway для Home Assistant OS — экспериментальная сборка 0.4.1
+# WDTT Tailscale Gateway для Home Assistant OS — экспериментальная сборка 0.4.2
 
 ## Что внутри
+
+**VK cookie-auth (0.4.2):** после отключения анонимной авторизации VK добавлен экспериментальный вход через приватную web-сессию VK. Подробности и меры безопасности: [VK_COOKIE_AUTH.md](wdtt_tailscale/VK_COOKIE_AUTH.md). Не используйте основной аккаунт и не публикуйте cookie.
 
 Локальный HAOS add-on `wdtt_tailscale/`. Использует Go-демон `wdttd` из
 [cWDTT/WDTT-OpenWRT](https://github.com/cWDTT/WDTT-OpenWRT), совместимый с

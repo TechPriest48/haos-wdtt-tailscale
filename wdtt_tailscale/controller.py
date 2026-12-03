@@ -108,6 +108,7 @@ class Opts:
     recovery_seconds: int
     route_tailscale: bool
     block_ipv6: bool
+    vk_cookie: str
 
     @classmethod
     def load(cls, path: Path) -> "Opts":
@@ -123,6 +124,12 @@ class Opts:
         peer = str(raw.get("peer", "")).strip()
         password = str(raw.get("password", ""))
         hashes = str(raw.get("vk_hashes", ""))
+        vk_cookie = str(raw.get("vk_cookie", "")).strip()
+        if vk_cookie:
+            if len(vk_cookie) > 8192 or any(ch in vk_cookie for ch in ("\r", "\n", "\x00")):
+                raise ValueError("vk_cookie contains invalid header characters or is too long")
+            if not re.search(r"(?:^|;\s*)remixsid=[^;\s]+", vk_cookie):
+                raise ValueError("vk_cookie must contain a non-empty remixsid cookie")
         device_id = str(raw.get("device_id", "")).strip()
         if mode != "off":
             validate_peer(peer)
@@ -172,7 +179,7 @@ class Opts:
         if go_dns not in ("doh-yandex", "doh-cloudflare", "yandex"):
             raise ValueError("unsupported VK API DNS mode")
         return cls(mode, peer, password, hashes, device_id, workers, mtu, turn_transport, obfs_mode, vk_auth_mode, go_dns, hosts, interval,
-                   failures, recovery_seconds, route_tailscale, block_ipv6)
+                   failures, recovery_seconds, route_tailscale, block_ipv6, vk_cookie)
 
 
 def write_uci(opts: Opts) -> None:
@@ -456,8 +463,12 @@ class Gateway:
         # Only remember the link if we observe it while our child is alive.
         write_uci(self.opts)
         note(f"Starting upstream wdttd (peer={self.opts.peer}, mode=external)")
+        child_env = os.environ.copy()
+        child_env.pop("FREETURN_VK_COOKIE", None)
+        if self.opts.vk_cookie:
+            child_env["FREETURN_VK_COOKIE"] = self.opts.vk_cookie
         self.process = subprocess.Popen(["/usr/local/bin/wdttd"], stdout=subprocess.PIPE,
-                                        stderr=subprocess.STDOUT, text=True, bufsize=1)
+                                        stderr=subprocess.STDOUT, text=True, bufsize=1, env=child_env)
         self.started = time.monotonic()
         p = self.process
 
@@ -593,7 +604,7 @@ def main() -> int:
         note("Configuration error: " + str(exc))
         return 2
     SECRET_VALUES.clear()
-    SECRET_VALUES.update([opts.password, *opts.hashes.split(',')])
+    SECRET_VALUES.update([opts.password, opts.vk_cookie, *opts.hashes.split(',')])
     recover_stale_rules(opts.block_ipv6)
     # A prior process may have been killed before deleting its interface.
     if OWNED_LINK.exists() and existing_link(IFACE):
@@ -623,7 +634,7 @@ def main() -> int:
                     gateway.stop()
                     gateway = Gateway(replacement)
                     SECRET_VALUES.clear()
-                    SECRET_VALUES.update([replacement.password, *replacement.hashes.split(',')])
+                    SECRET_VALUES.update([replacement.password, replacement.vk_cookie, *replacement.hashes.split(',')])
                     panel.reload.clear()
                     note("Settings applied; reconnection will follow selected mode")
                 except Exception as exc:

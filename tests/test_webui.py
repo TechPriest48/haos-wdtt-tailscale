@@ -16,7 +16,7 @@ class WebTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         opts = Path(self.tmp.name)/'options.json'
         opts.write_text(json.dumps({'connection_mode': 'off', 'peer':'192.0.2.1:2222',
-                                    'password':'never-expose', 'vk_hashes':'abc321',
+                                    'password':'never-expose', 'vk_hashes':'abc321', 'vk_cookie':'remixsid=never-expose; p=hidden',
                                     'device_id':'test-haos', 'obfs_mode':'video', 'go_dns':'doh-cloudflare'}))
         self.override=patch.object(c,'OPTIONS_PATH',opts)
         self.override.start();self.addCleanup(self.override.stop)
@@ -49,10 +49,12 @@ class WebTests(unittest.TestCase):
         self.assertEqual(status,200)
         self.assertNotIn('password',data)
         self.assertNotIn('vk_hashes',data)
+        self.assertNotIn('vk_cookie',data)
         self.assertEqual(data['obfs_mode'],'video')
         self.assertEqual(data['go_dns'],'doh-cloudflare')
         self.assertTrue(data['password_configured'])
         self.assertTrue(data['vk_hashes_configured'])
+        self.assertTrue(data['vk_cookie_configured'])
 
     def test_diagnostics_does_not_execute_freeform(self):
         with patch.object(ui.subprocess,'run') as run:
@@ -69,7 +71,7 @@ class WebTests(unittest.TestCase):
             self.assertFalse(run.call_args.kwargs['shell'])
 
     def test_secret_settings_file_permissions(self):
-        code, _ = self.request('POST', '/api/settings', {'password': 'a-long-private-secret'})
+        code, _ = self.request('POST', '/api/settings', {'password': 'a-long-private-secret', 'vk_cookie': 'remixsid=private; p=private'})
         self.assertEqual(code, 200)
         path = Path(self.tmp.name) / 'override.json'
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)

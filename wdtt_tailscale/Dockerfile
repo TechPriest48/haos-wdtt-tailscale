@@ -10,9 +10,13 @@ RUN git init /tmp/upstream \
   && git fetch --depth=1 origin "${WDTT_REF}" \
   && git checkout --detach FETCH_HEAD
 COPY patch_upstream.py /tmp/patch_upstream.py
-RUN python3 /tmp/patch_upstream.py /tmp/upstream/wdtt-client/src/internal/wg/openwrt.go
+COPY creds_vkcookie.go /tmp/creds_vkcookie.go
+COPY creds_vkcookie_test.go /tmp/creds_vkcookie_test.go
+RUN python3 /tmp/patch_upstream.py /tmp/upstream/wdtt-client/src/internal/wg/openwrt.go /tmp/creds_vkcookie.go /tmp/creds_vkcookie_test.go
 WORKDIR /tmp/upstream/wdtt-client/src
-RUN CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/wdttd ./cmd/wdttd
+RUN CGO_ENABLED=0 go test -count=1 ./... \
+    && CGO_ENABLED=0 go vet ./... \
+    && CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o /out/wdttd ./cmd/wdttd
 
 FROM ${BUILD_FROM}
 RUN apk add --no-cache python3 iproute2 wireguard-tools ca-certificates bind-tools

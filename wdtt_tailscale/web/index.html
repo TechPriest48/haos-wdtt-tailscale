@@ -44,7 +44,7 @@
           <div class="setting"><span>Маскировка</span><div class="pills" role="group" aria-label="Маскировка"><button type="button" data-obfs="audio">Аудио</button><button type="button" data-obfs="video">Видео</button></div></div>
           <div class="divider"></div>
           <div class="setting"><span>Транспорт TURN</span><div class="pills" role="group" aria-label="Транспорт TURN"><button type="button" data-transport="udp">UDP</button><button type="button" data-transport="tcp">TCP</button></div></div>
-          <p class="help" id="authNote">«Вызов» — стандартный VKCalls. Режим «Капча» экспериментальный, может потребовать ручного подтверждения.</p>
+          <p class="help" id="authNote">«Вызов» — стандартный VKCalls. Режим «Капча» экспериментальный, может потребовать ручного подтверждения. При сохранённой сессии VK используется авторизованный вход независимо от выбранного режима.</p>
           <details class="advanced"><summary>Дополнительные параметры</summary><div class="grid-two"><label>MTU<input type="number" name="mtu" min="1100" max="1420"></label><label>DNS для VK API<select name="go_dns"><option value="doh-yandex">DoH Яндекс</option><option value="doh-cloudflare">DoH Cloudflare</option><option value="yandex">Яндекс DNS</option></select></label></div></details>
         </section>
         <div class="button-grid"><button id="secretsJump" type="button" class="large-action outline">⚿ <span>Секреты</span></button><button id="connectButton" class="large-action primary" type="submit">⏻ <span>Сохранить и подключить</span></button></div>
@@ -58,6 +58,7 @@
       <section class="card stack"><p class="help">Этот аддон — <strong>клиент</strong> для уже работающего VPS. Он не выполняет установку или удаление сервера по SSH. Данные VPS и личный секрет остаются в приватных настройках HAOS.</p>
         <form id="serverForm" class="stack">
           <label>Секрет / пароль WDTT <span id="pwHint" class="tiny-note"></span><div class="password-row"><input type="password" name="password" autocomplete="new-password" placeholder="Оставь пустым, чтобы сохранить прежний"><button id="showPassword" type="button" class="mini" aria-label="Показать пароль">◉</button></div></label>
+          <label>Сессия аккаунта VK <span id="vkCookieHint" class="tiny-note"></span><input type="password" name="vk_cookie" autocomplete="off" spellcheck="false" placeholder="remixsid=…; p=…"><small class="help">Для получения TURN-реквизитов от имени аккаунта VK вместо анонимного входа. Cookie не отображается после сохранения. Используй отдельный аккаунт.</small></label>
           <label>Постоянный Device ID<input name="device_id" autocomplete="off" spellcheck="false" placeholder="haos-wdtt-01"></label>
           <button class="large-action secondary" type="submit">⚿ <span>Сохранить секреты</span></button>
         </form>
@@ -93,7 +94,7 @@
 
     <section class="view" id="view-info" aria-labelledby="info-title" hidden>
       <h1 id="info-title">Информация</h1>
-      <section class="card stack"><h2>WDTT Tailscale Gateway</h2><p>Клиент WDTT для Home Assistant OS, использующий существующий VPS. В автоматическом режиме может переводить транспорт Tailscale через WDTT.</p><div class="stat-line"><span>Версия</span><strong>0.4.1 experimental</strong></div><div class="stat-line"><span>Тип</span><strong>Клиент HAOS</strong></div><div class="stat-line"><span>Проверка состояния</span><strong id="updated">—</strong></div><a href="https://github.com/TechPriest48/haos-wdtt-tailscale" target="_blank" rel="noopener noreferrer">Исходный код на GitHub ↗</a></section>
+      <section class="card stack"><h2>WDTT Tailscale Gateway</h2><p>Клиент WDTT для Home Assistant OS, использующий существующий VPS. В автоматическом режиме может переводить транспорт Tailscale через WDTT.</p><div class="stat-line"><span>Версия</span><strong>0.4.2 experimental</strong></div><div class="stat-line"><span>Тип</span><strong>Клиент HAOS</strong></div><div class="stat-line"><span>Проверка состояния</span><strong id="updated">—</strong></div><a href="https://github.com/TechPriest48/haos-wdtt-tailscale" target="_blank" rel="noopener noreferrer">Исходный код на GitHub ↗</a></section>
       <section class="card"><h2>Безопасность</h2><p class="help">Аддон экспериментальный и получает NET_ADMIN. Включай маршрутизацию лишь при наличии локального доступа к Home Assistant. Пароли и VK-хеши не включаются в публичный репозиторий и не выводятся интерфейсом после сохранения.</p></section>
     </section>
 
